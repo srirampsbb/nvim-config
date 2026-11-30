@@ -226,7 +226,7 @@ do
   -- Verbose LSP client logging. `debug` (or `trace`) is required to see the
   -- client's RPC traffic and server stderr in `:LspLog`; the default `warn` is
   -- quieter and faster. Revert to 'warn' when you're done troubleshooting.
-  vim.lsp.log.set_level 'debug'
+  vim.lsp.log.set_level 'warn'
 end
 
 -- ============================================================
@@ -713,7 +713,9 @@ do
     pickers = {
       find_files = {
         hidden = true,
-        find_command = function() return { 'rg', '--files', '--no-ignore' } end,
+        -- Use a static table; Telescope will append --hidden/--no-ignore/--no-ignore-parent
+        -- based on opts.hidden/no_ignore. Avoid hardcoding them here to prevent duplicates.
+        find_command = { 'rg', '--files' },
       },
     },
     extensions = {
@@ -724,6 +726,27 @@ do
   -- Enable Telescope extensions if they are installed
   pcall(require('telescope').load_extension, 'fzf')
   pcall(require('telescope').load_extension, 'ui-select')
+
+  -- Defensive: telescope 0.13-dev calls utils.path_expand(opts.cwd or vim.uv.cwd())
+  -- with no nil guard. If CWD was deleted (rm -rf, unmounted sshfs, etc.) vim.uv.cwd()
+  -- returns nil -> E5108 "path: expected string, got nil" at utils.lua:44 /
+  -- make_entry.lua:151. Patch to fallback to vim.fn.getcwd() / ~.
+  do
+    local utils = require 'telescope.utils'
+    local orig_expand = utils.path_expand
+    utils.path_expand = function(path)
+      if path == nil or path == '' then path = vim.uv.cwd() or vim.fn.getcwd() or vim.fn.expand '~' end
+      return orig_expand(path)
+    end
+    -- Also ensure gen_from_file never sees nil cwd even if opts.cwd is explicitly nil
+    local make_entry = require 'telescope.make_entry'
+    local orig_gen = make_entry.gen_from_file
+    make_entry.gen_from_file = function(opts)
+      opts = opts or {}
+      if not opts.cwd or opts.cwd == '' then opts.cwd = vim.uv.cwd() or vim.fn.getcwd() or vim.fn.expand '~' end
+      return orig_gen(opts)
+    end
+  end
 
   -- See `:help telescope.builtin`
   local builtin = require 'telescope.builtin'
