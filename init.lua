@@ -589,7 +589,7 @@ do
   --
   -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
   vim.pack.add {
-    gh('catppuccin/nvim', { name = 'catppuccin' }),
+    { src = gh 'catppuccin/nvim', name = 'catppuccin' },
   }
 
   require('catppuccin').setup {
@@ -953,6 +953,7 @@ do
     shuck = {},
     jsonls = {},
     yamlls = {},
+    marksman = {},
     rust_analyzer = {},
     --
     -- Some languages (like typescript) have entire language plugins that can be useful:
@@ -1076,23 +1077,10 @@ do
   require('conform').setup {
     notify_on_error = false,
     format_on_save = function(bufnr)
-      -- You can specify filetypes to autoformat on save here:
-      local enabled_filetypes = {
-        lua = true,
-        python = true,
-        go = true,
-        json = true,
-        yaml = true,
-        markdown = true,
-        zsh = true,
-        bash = true,
-        sh = true,
-      }
-      if enabled_filetypes[vim.bo[bufnr].filetype] then
-        return { timeout_ms = 500 }
-      else
-        return nil
-      end
+      -- Format on save for every normal, modifiable buffer. Filetypes without a
+      -- formatter fall through to `_` (trim_whitespace).
+      if vim.bo[bufnr].buftype == '' and vim.bo[bufnr].modifiable then return { timeout_ms = 500 } end
+      return nil
     end,
     default_format_opts = {
       lsp_format = 'fallback', -- Use external formatters if configured below, otherwise use LSP formatting. Set to `false` to disable LSP formatting entirely.
@@ -1115,14 +1103,19 @@ do
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       python = { 'ruff_fix', 'ruff_format', 'ruff_organize_imports' },
-      go = { 'goimports', 'gofmt' },
+      go = { 'goimports' },
       -- Shell scripts: format with shfmt (zsh dialect forced), lint via shuck LSP
       bash = { 'shfmt' },
       sh = { 'shfmt' },
       zsh = { 'shfmt_zsh' },
       -- Data formats (JSON and YAML)
-      json = { 'jq' }, -- or { "prettierd", "prettier", stop_after_first = true }
+      json = { 'prettier' },
+      jsonc = { 'prettier' },
+      toml = { 'tombi' },
       yaml = { 'prettier' },
+      markdown = { 'prettier' },
+      -- lua_ls formatting is disabled above; stylua is the formatter of record
+      lua = { 'stylua' },
       -- Use the "_" filetype to run formatters on filetypes that don't
       -- have other formatters configured.
       ['_'] = { 'trim_whitespace' },
