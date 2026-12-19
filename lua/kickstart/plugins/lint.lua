@@ -1,4 +1,5 @@
--- Linting
+-- Linting (SYNC: keep in sync with bin/lint, config/agent/extensions/lint-lsp.ts,
+--   config/nvim/init.lua formatters_by_ft, agents/lint-lsp.md, README.lint-lsp.md)
 
 vim.pack.add { 'https://github.com/mfussenegger/nvim-lint' }
 
