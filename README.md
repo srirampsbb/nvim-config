@@ -5,7 +5,7 @@
 ## nvim Workflow — What nvim Does (and Doesn't, Human Fixes)
 
 * **Format on save (Tier 1, file-level):** `init.lua` §7 `conform.nvim` `format_on_save` (500ms, `formatters_by_ft`) — `ruff_fix`/`ruff_format`/`ruff_organize_imports`, `goimports`, `shfmt`/`shfmt_zsh`, `stylua`, `tombi`, `prettier`, `trim_whitespace` (`_` fallback). `lsp.formatOnWrite:false` — LSP never formats; external CLI is formatter of record (stable, `.editorconfig` aware, CI-matching).
-* **Lint on save (light):** `lua/kickstart/plugins/lint.lua` `nvim-lint` — `markdownlint` + `tombi` on `BufEnter`/`BufWritePost`/`InsertLeave` (only `modifiable` buffers). `cfn-lint` via `lua/custom/plugins/cfn-lint.lua` when `AWSTemplateFormatVersion`/`AWS::` present; `ruff` via `conform`, not `nvim-lint` (one linter/language).
+* **Lint on save (light):** `lua/kickstart/plugins/lint.lua` `nvim-lint` — `markdownlint` + `tombi` + `ruff` (Python, shows non-fixable `E`/`F`/`B`/`UP` distinct from `basedpyright` typecheck) on `BufEnter`/`BufWritePost`/`InsertLeave` (only `modifiable` buffers). `cfn-lint` via `lua/custom/plugins/cfn-lint.lua` when `AWSTemplateFormatVersion`/`AWS::` present.
 * **Live LSP (vet, open files only):** `basedpyright` (`typeCheckingMode:standard`, `diagnosticMode:openFilesOnly`, `autoSearchPaths:true`), `gopls`, `shuck` (`shuck server` for `.sh/.bash/.zsh`), `lua_ls` (`vim` global, `format.enable:false`), `jsonls`/`yamlls`/`marksman`. No `pyright`/`bashls`. Shows vet warnings/errors as virtual text/diagnostics.
 * **Ownership:** nvim **formats + shows** (human fixes). It never auto-fixes lint/vet — human decides.
 
@@ -13,7 +13,7 @@
 
 | Language | Stage: Format (auto-fix on save) | Stage: Lint (file-local, on save) | Stage: LSP live (vet, shows) | Stage: Vet (deferred to batch gate) |
 | --- | --- | --- | --- | --- |
-| **Python** (`*.py`) | `ruff_fix` → `ruff_format` → `ruff_organize_imports` via `conform` | — (via `conform` + LSP, not `nvim-lint`) | `basedpyright` `standard` `openFilesOnly` — shows type errors | `basedpyright "${PY_FILES[@]}"` scoped batch — **human fixes** |
+| **Python** (`*.py`) | `ruff_fix` → `ruff_format` → `ruff_organize_imports` via `conform` | `ruff` via `nvim-lint` — shows non-fixable lint (distinct from `basedpyright`) | `basedpyright` `standard` `openFilesOnly` — shows type errors | `basedpyright "${PY_FILES[@]}"` scoped batch — **human fixes** |
 | **Go** (`*.go`) | `goimports` | — | `gopls` — shows `go vet` approx | `golangci-lint run --fix ./<pkg>/...` per derived pkg — **human fixes** |
 | **Shell** (`*.sh`, `*.bash`) | `shfmt -w` | — | `shuck` semantic — shows | `zsh -n` per-file batch — **human fixes** |
 | **Zsh** (`*.zsh`, `.zshrc` etc) | `shfmt_zsh` (`shfmt -ln=zsh`) | — | `shuck` — shows | `zsh -n` batch — **human fixes** |

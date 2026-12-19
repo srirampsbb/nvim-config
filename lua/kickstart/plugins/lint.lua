@@ -7,6 +7,7 @@ local lint = require 'lint'
 lint.linters_by_ft = {
   markdown = { 'markdownlint' }, -- Make sure to install `markdownlint` via mason / npm
   toml = { 'tombi' },
+  python = { 'ruff' }, -- ruff lint (shows non-fixable E/F/B/UP) distinct from basedpyright typecheck; batch bin/lint does ruff --fix
 }
 
 -- To allow other plugins to add linters to require('lint').linters_by_ft,
