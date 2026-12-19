@@ -2,29 +2,26 @@
 
 > **Scope:** this file is the **nvim/human-edit view**. Agent/batch view lives in [`../../README.lint-lsp.md`](../../README.lint-lsp.md) (batch gate `bin/lint` → LSP). Overall picture with both workflows in [`../../README.md`](../../README.md) § Linting & Formatting.
 
-## nvim Workflow — What nvim Does (and Doesn't, Human Fixes)
+## nvim Workflow — Human Fixes
 
-* **Format on save (Tier 1, file-level):** `init.lua` §7 `conform.nvim` `format_on_save` (500ms, `formatters_by_ft`) — `ruff_fix`/`ruff_format`/`ruff_organize_imports`, `goimports`, `shfmt`/`shfmt_zsh`, `stylua`, `tombi`, `prettier`, `trim_whitespace` (`_` fallback). `lsp.formatOnWrite:false` — LSP never formats; external CLI is formatter of record (stable, `.editorconfig` aware, CI-matching).
-* **Lint on save (light):** `lua/kickstart/plugins/lint.lua` `nvim-lint` — `markdownlint` + `tombi` + `ruff` (Python, shows non-fixable `E`/`F`/`B`/`UP` distinct from `basedpyright` typecheck) on `BufEnter`/`BufWritePost`/`InsertLeave` (only `modifiable` buffers). `cfn-lint` via `lua/custom/plugins/cfn-lint.lua` when `AWSTemplateFormatVersion`/`AWS::` present.
-* **Live LSP (vet, open files only):** `basedpyright` (`typeCheckingMode:standard`, `diagnosticMode:openFilesOnly`, `autoSearchPaths:true`), `gopls`, `shuck` (`shuck server` for `.sh/.bash/.zsh`), `lua_ls` (`vim` global, `format.enable:false`), `jsonls`/`yamlls`/`marksman`. No `pyright`/`bashls`. Shows vet warnings/errors as virtual text/diagnostics.
-* **Ownership:** nvim **formats + shows** (human fixes). It never auto-fixes lint/vet — human decides.
+`lsp.formatOnWrite:false` — external CLI via `conform` is formatter of record (`.editorconfig`, CI-matching). nvim **formats + shows**, human fixes.
 
-## nvim Workflow — Tools by Language (Format + Show, Human Fixes)
+* **Format on save:** `init.lua` §7 `conform` (500ms) — `ruff_fix`/`ruff_format`/`ruff_organize_imports`, `goimports`, `shfmt`/`shfmt_zsh`, `stylua`, `tombi`, `prettier`, `trim`.
+* **Lint on save:** `nvim-lint` — `ruff` (Python non-fixable), `markdownlint`, `tombi`; `cfn-lint` via `custom/plugins/cfn-lint.lua` (conditional).
+* **LSP live:** `basedpyright` `standard` `openFilesOnly`, `gopls`, `shuck`, `lua_ls` (`vim` global), `jsonls`/`yamlls`/`marksman` — shows as virtual text. Deferred vet (`golangci-lint`, `basedpyright "${PY_FILES[@]}"`, `zsh -n`, `lua --check`) → batch gate `bin/lint`.
 
-| Language | Stage: Format (auto-fix on save) | Stage: Lint (file-local, on save) | Stage: LSP live (vet, shows) | Stage: Vet (deferred to batch gate) |
+| Language | Format (on save) | Lint (on save) | LSP live (shows) | Vet (batch gate, human fixes) |
 | --- | --- | --- | --- | --- |
-| **Python** (`*.py`) | `ruff_fix` → `ruff_format` → `ruff_organize_imports` via `conform` | `ruff` via `nvim-lint` — shows non-fixable lint (distinct from `basedpyright`) | `basedpyright` `standard` `openFilesOnly` — shows type errors | `basedpyright "${PY_FILES[@]}"` scoped batch — **human fixes** |
-| **Go** (`*.go`) | `goimports` | — | `gopls` — shows `go vet` approx | `golangci-lint run --fix ./<pkg>/...` per derived pkg — **human fixes** |
-| **Shell** (`*.sh`, `*.bash`) | `shfmt -w` | — | `shuck` semantic — shows | `zsh -n` per-file batch — **human fixes** |
-| **Zsh** (`*.zsh`, `.zshrc` etc) | `shfmt_zsh` (`shfmt -ln=zsh`) | — | `shuck` — shows | `zsh -n` batch — **human fixes** |
-| **Lua** (`*.lua`) | `stylua` | — | `lua_ls` — shows | `lua_ls --check` batch — **human fixes** |
-| **TOML** (`*.toml`) | `tombi format` | `tombi` via `nvim-lint` | — | `tombi lint` batch — **human fixes** |
-| **JSON** (`*.json`/`*.jsonc`) | `prettier` | — | `jsonls` validate — shows | `prettier` batch — **human fixes** |
-| **YAML** (`*.yml`/`*.yaml`) | `prettier` | `cfn-lint` via `custom/plugins/cfn-lint.lua` (conditional `AWSTemplateFormatVersion`) | `yamlls` validate — shows | `cfn-lint` batch — **human fixes** |
-| **Markdown** (`*.md`) | `prettier` | `markdownlint` via `nvim-lint` | `marksman` — shows | `markdownlint` batch — **human fixes** |
-| **Other** (`*.mdx` etc) | `trim_whitespace` (`_` fallback) | — | — | `trim` batch — human leaves |
-
-**What nvim defers to batch gate `bin/lint`:** package-level vet (`golangci-lint`, `basedpyright "${PY_FILES[@]}"`, `lua_ls --check`, `zsh -n`, `cfn-lint` batch) — too expensive per-save, needs package context. nvim's `gopls`/`basedpyright` live give approximate vet; batch is truth. Agents **process and fix** via batch (see `README.lint-lsp.md` + `agents/lint-lsp.md`).
+| **Python** | `ruff` 3-pass via `conform` | `ruff` via `nvim-lint` | `basedpyright` type | `basedpyright "${PY_FILES[@]}"` scoped |
+| **Go** | `goimports` | — | `gopls` approx | `golangci-lint ./<pkg>/...` per-derived-pkg |
+| **Shell** | `shfmt` | — | `shuck` | `zsh -n` |
+| **Zsh** | `shfmt -ln=zsh` | — | `shuck` | `zsh -n` |
+| **Lua** | `stylua` | — | `lua_ls` | `lua --check` |
+| **TOML** | `tombi` | `tombi` | — | `tombi lint` |
+| **JSON** | `prettier` | — | `jsonls` | — |
+| **YAML** | `prettier` | `cfn-lint` (conditional) | `yamlls` | `cfn-lint` batch |
+| **Markdown** | `prettier` | `markdownlint` | `marksman` | `markdownlint` batch |
+| **Other** | `trim` | — | — | `trim` |
 
 **Shared with agents:** formatter map + tool flags locked via 3-way SYNC (`bin/lint` ↔ `init.lua` `formatters_by_ft` ↔ `agents/lint-lsp.md`) + `README.lint-lsp.md` inventory. `bin/lint` itself never runs inside nvim — it's the human/agent batch gate (1 invocation/tool over buckets, scoped, `.venv` ignored via `git ls-files`).
 
