@@ -1069,8 +1069,7 @@ end
 
 -- ============================================================
 -- SECTION 7: FORMATTING (SYNC: keep in sync with bin/lint,
---   config/agent/extensions/lint-lsp.ts, agents/lint-lsp.md,
---   README.lint-lsp.md — change a tool/flag here → update all)
+--   agents/lint-lsp.md, README.lint-lsp.md — change a tool/flag here → update all)
 -- conform.nvim setup and keymap
 -- ============================================================
 do
@@ -1101,8 +1100,7 @@ do
       },
     },
     -- SYNC: formatters_by_ft + linters_by_ft (lua/kickstart/plugins/lint.lua) must mirror
-    -- bin/lint check_file() and config/agent/extensions/lint-lsp.ts stepsFor().
-    -- See README.lint-lsp.md for the canonical inventory.
+    -- bin/lint batch buckets. See README.lint-lsp.md for the canonical inventory.
     formatters_by_ft = {
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
