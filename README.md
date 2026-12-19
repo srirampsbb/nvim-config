@@ -1,13 +1,13 @@
-# dotfiles nvim — Linting & Formatting (nvim Workflow)
+# dotfiles nvim — Linting & Formatting (Human Workflow: Format + Show, Human Fixes)
 
 > **Scope:** this file is the **nvim/human-edit view**. Agent/batch view lives in [`../../README.lint-lsp.md`](../../README.lint-lsp.md) (batch gate `bin/lint` → LSP). Overall picture with both workflows in [`../../README.md`](../../README.md) § Linting & Formatting.
 
-## nvim Workflow — What nvim Does (and Doesn't)
+## nvim Workflow — What nvim Does (and Doesn't, Human Fixes)
 
 * **Format on save (Tier 1, file-level):** `init.lua` §7 `conform.nvim` `format_on_save` (500ms, `formatters_by_ft`) — `ruff_fix`/`ruff_format`/`ruff_organize_imports`, `goimports`, `shfmt`/`shfmt_zsh`, `stylua`, `tombi`, `prettier`, `trim_whitespace` (`_` fallback). `lsp.formatOnWrite:false` — LSP never formats; external CLI is formatter of record (stable, `.editorconfig` aware, CI-matching).
 * **Lint on save (light):** `lua/kickstart/plugins/lint.lua` `nvim-lint` — `markdownlint` + `tombi` on `BufEnter`/`BufWritePost`/`InsertLeave` (only `modifiable` buffers). `cfn-lint` via `lua/custom/plugins/cfn-lint.lua` when `AWSTemplateFormatVersion`/`AWS::` present; `ruff` via `conform`, not `nvim-lint` (one linter/language).
 * **Live LSP (vet, open files only):** `basedpyright` (`typeCheckingMode:standard`, `diagnosticMode:openFilesOnly`, `autoSearchPaths:true`), `gopls`, `shuck` (`shuck server` for `.sh/.bash/.zsh`), `lua_ls` (`vim` global, `format.enable:false`), `jsonls`/`yamlls`/`marksman`. No `pyright`/`bashls`.
-* **What nvim defers to batch gate `bin/lint`:** package-level vet (`golangci-lint run --fix ./<pkg>/...` per-derived-pkg, `basedpyright "${PY_FILES[@]}"` scoped, `lua_ls --check`, `zsh -n`, `cfn-lint` batch) — too expensive per-save, needs package context. nvim's `gopls`/`basedpyright` live give approximate vet; batch is truth.
+* **What nvim defers to batch gate `bin/lint`:** package-level vet (`golangci-lint run --fix ./<pkg>/...` per-derived-pkg, `basedpyright "${PY_FILES[@]}"` scoped, `lua_ls --check`, `zsh -n`, `cfn-lint` batch) — too expensive per-save, needs package context. nvim's `gopls`/`basedpyright` live give approximate vet; batch is truth. **nvim formats and shows warnings/errors (virtual text/diagnostics); it never auto-fixes lint/vet — up to the human to fix.** Agents, in contrast, **process and fix** via `bin/lint` + `pullDiagnostics` (see `README.lint-lsp.md` + `agents/lint-lsp.md`).
 
 **Shared with agents:** formatter map + tool flags locked via 3-way SYNC (`bin/lint` ↔ `init.lua` `formatters_by_ft` ↔ `agents/lint-lsp.md`) + `README.lint-lsp.md` inventory. `bin/lint` itself never runs inside nvim — it's the human/agent batch gate (1 invocation/tool over buckets, scoped, `.venv` ignored via `git ls-files`).
 
