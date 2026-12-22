@@ -602,8 +602,7 @@ do
   }
 
   -- Load the colorscheme here.
-  -- Like many other themes, this one has different styles, and you could load
-  -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
+  -- Like many other themes, this one has different styles you could load.
   vim.cmd.colorscheme 'catppuccin'
 
   -- Highlight todo, notes, etc in comments
@@ -671,7 +670,7 @@ do
   -- it can fuzzy find! It's more than just a "file finder", it can search
   -- many different aspects of Neovim, your workspace, LSP, and more!
   --
-  -- There are lots of other alternative pickers (like snacks.picker, or fzf-lua)
+  -- There are other alternative pickers (like fzf-lua)
   -- so feel free to experiment and see what you like!
   --
   -- The easiest way to use Telescope, is to start by doing something like:
@@ -1099,7 +1098,7 @@ do
         stdin = true,
       },
     },
-    -- SYNC: formatters_by_ft + linters_by_ft (lua/kickstart/plugins/lint.lua) must mirror
+    -- SYNC: formatters_by_ft + linters_by_ft (nvim-lint) must mirror
     -- bin/lint batch buckets. See README.lint-lsp.md for the canonical inventory.
     formatters_by_ft = {
       -- rust = { 'rustfmt' },
@@ -1141,13 +1140,6 @@ do
   --  See `:help vim.version.range()` for more info
   vim.pack.add { { src = gh 'L3MON4D3/LuaSnip', version = vim.version.range '2.*' } }
   require('luasnip').setup {}
-
-  -- `friendly-snippets` contains a variety of premade snippets.
-  --    See the README about individual language/framework/plugin snippets:
-  --    https://github.com/rafamadriz/friendly-snippets
-  --
-  -- vim.pack.add { gh 'rafamadriz/friendly-snippets' }
-  -- require('luasnip.loaders.from_vscode').lazy_load()
 
   -- [[ Autocomplete Engine ]]
   vim.pack.add { { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' } }
@@ -1273,32 +1265,8 @@ do
     end,
   })
 end
--- ============================================================
--- SECTION 10: OPTIONAL EXAMPLES / NEXT STEPS
--- kickstart.plugins.* examples
--- ============================================================
-do
-  -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
-  -- init.lua. If you want these files, they are in the repository, so you can just download them and
-  -- place them in the correct locations.
-
-  -- NOTE: Next step on your Neovim journey: Add/Configure additional plugins for Kickstart
-  --
-  --  Here are some example plugins that I've included in the Kickstart repository.
-  --  Uncomment any of the lines below to enable them (you will need to restart nvim).
-  --
-  -- require 'kickstart.plugins.debug'
-  -- require 'kickstart.plugins.indent_line'
-  -- require 'kickstart.plugins.lint'
-  -- require 'kickstart.plugins.autopairs'
-  -- require 'kickstart.plugins.neo-tree'
-  -- require 'kickstart.plugins.gitsigns' -- adds gitsigns recommended keymaps
-
-  -- NOTE: You can add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
-  --
-  --  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
-  require 'custom.plugins'
-end
+-- Load custom plugins (lua/custom/plugins/*.lua)
+require 'custom.plugins'
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
